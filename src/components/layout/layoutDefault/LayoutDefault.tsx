@@ -5,7 +5,7 @@ import Header from "@/components/layout/components/Header";
 import Siderbar from "../components/Siderbar";
 import { ReactNode } from "react";
 import { ToastContainer } from "react-toastify";
-import { SessionProvider } from "next-auth/react";
+import { AuthProvider } from "@/contexts/AuthContext";
 
 interface LayoutDefaultProps {
   children: ReactNode;
@@ -13,7 +13,7 @@ interface LayoutDefaultProps {
 
 export default function LayoutDefault({ children }: LayoutDefaultProps) {
   return (
-    <SessionProvider>
+    <AuthProvider>
       <div>
         <Header />
         <div className="md:flex ">
@@ -27,6 +27,6 @@ export default function LayoutDefault({ children }: LayoutDefaultProps) {
           <ToastContainer position="top-center" />
         </div>
       </div>
-    </SessionProvider>
+    </AuthProvider>
   );
 }

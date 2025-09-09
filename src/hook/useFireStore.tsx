@@ -15,12 +15,15 @@ interface DocumentData {
 }
 
 const useFireStore = (collectionName: string, condition?: Condition) => {
+
   const [documents, setDocuments] = useState<DocumentData[]>([]);
 
   useEffect(() => {
     let collectionRef: Query = collection(db, collectionName);
 
     if (condition) {
+      
+      
       if (!condition.compareValue || !condition.compareValue.length) {
         return;
       }
@@ -29,8 +32,10 @@ const useFireStore = (collectionName: string, condition?: Condition) => {
         collectionRef,
         where(condition.fieldName, condition.operator, condition.compareValue)
       );
+    
     }
 
+    
     const unsubscribe = onSnapshot(collectionRef, (snapshot) => {
       const documents = snapshot.docs.map((doc) => ({
         ...doc.data(),

@@ -10,12 +10,11 @@ import {
   MenuItems,
 } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/contexts/AuthContext";
 
 import Image from "next/image";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { signOut } from "next-auth/react";
 
 import { useRouter } from "next/navigation";
 
@@ -24,10 +23,19 @@ function classNames(...classes: any) {
 }
 
 export default function Example() {
-  const { data: session } = useSession();
-  console.log(session);
+  const { user, logout } = useAuth();
   const router = useRouter();
   const notify = () => toast("Chức năng này chưa mở");
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      router.push("/");
+      toast.success("Đăng xuất thành công");
+    } catch (error) {
+      toast.error("Lỗi khi đăng xuất");
+    }
+  };
   return (
     <Disclosure as="nav" className="bg-white border ">
       <div className="  px-2 sm:px-6 lg:px-8  ">
@@ -85,7 +93,7 @@ export default function Example() {
 
           <div className="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
             {/* <Buttonlogin/> */}
-            {!session && (
+            {!user && (
               <Button
                 className="md:flex "
                 onClick={() => {
@@ -98,62 +106,76 @@ export default function Example() {
             )}
 
             {/* Profile dropdown */}
-            <Menu as="div" className="relative ml-3">
-              <div>
-                <MenuButton className="relative flex rounded-full bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800">
-                  <span className="absolute -inset-1.5" />
-                  <span className="sr-only">Open user menu</span>
-                  <img
-                    alt="sds"
-                    src="https://png.pngtree.com/png-clipart/20191122/original/pngtree-user-icon-isolated-on-abstract-background-png-image_5192004.jpg"
-                    className="h-10 w-10 rounded-lg object-cover"
-                  />
-                </MenuButton>
+            {user && (
+              <Menu as="div" className="relative ml-3">
+                <div>
+                  <MenuButton className="relative flex rounded-full bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800">
+                    <span className="absolute -inset-1.5" />
+                    <span className="sr-only">Open user menu</span>
+                    <img
+                      alt="User avatar"
+                      src="https://png.pngtree.com/png-clipart/20191122/original/pngtree-user-icon-isolated-on-abstract-background-png-image_5192004.jpg"
+                      className="h-10 w-10 rounded-lg object-cover"
+                    />
+                  </MenuButton>
+                </div>
+                <MenuItems
+                  transition
+                  className="absolute flex flex-col  right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 transition focus:outline-none data-[closed]:scale-95 data-[closed]:transform data-[closed]:opacity-0 data-[enter]:duration-100 data-[leave]:duration-75 data-[enter]:ease-out data-[leave]:ease-in"
+                >
+                  <MenuItem>
+                    <button 
+                      onClick={notify}
+                      className=" px-4 py-2 text-left text-sm text-gray-700 data-[focus]:bg-gray-100"
+                    >
+                      Thông tin cá nhân
+                    </button>
+                  </MenuItem>
+
+                  <MenuItem>
+                    <button
+                      onClick={handleLogout}
+                      className=" text-left  px-4 py-2 text-sm text-gray-700 data-[focus]:bg-gray-100"
+                    >
+                      Đăng xuất
+                    </button>
+                  </MenuItem>
+                </MenuItems>
+              </Menu>
+            )}
+
+            {user && (
+              <div className="ml-3 text-sm font-medium text-gray-700">
+                {user.displayName || user.email}
               </div>
-              <MenuItems
-                transition
-                className="absolute flex flex-col  right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 transition focus:outline-none data-[closed]:scale-95 data-[closed]:transform data-[closed]:opacity-0 data-[enter]:duration-100 data-[leave]:duration-75 data-[enter]:ease-out data-[leave]:ease-in"
-              >
-                <MenuItem>
-                  <button className=" px-4 py-2 text-left text-sm text-gray-700 data-[focus]:bg-gray-100">
-                    Thông tin cá nhân
-                  </button>
-                </MenuItem>
-
-                <MenuItem>
-                  <button
-                    onClick={() => signOut()}
-                    className=" text-left  px-4 py-2 text-sm text-gray-700 data-[focus]:bg-gray-100"
-                  >
-                    Đăng xuất
-                  </button>
-                </MenuItem>
-              </MenuItems>
-            </Menu>
-
-            <div> {session?.user?.name}</div>
+            )}
           </div>
         </div>
       </div>
 
       <DisclosurePanel className="sm:hidden">
         <div className="space-y-1 px-2 pb-3 pt-2">
-          <DisclosureButton
-            className={classNames(
-              "block rounded-md px-3 py-2 text-base font-medium hover:bg-gray-700 hover:text-white"
-            )}
-          >
-            Thông tin người dùng
-          </DisclosureButton>
+          {user && (
+            <>
+              <DisclosureButton
+                onClick={notify}
+                className={classNames(
+                  "block rounded-md px-3 py-2 text-base font-medium hover:bg-gray-700 hover:text-white"
+                )}
+              >
+                Thông tin người dùng
+              </DisclosureButton>
 
-          <DisclosureButton
-           onClick={() => signOut()}
-            className={classNames(
-              "block rounded-md px-3 py-2 text-base font-medium hover:bg-gray-700 hover:text-white"
-            )}
-          >
-            Đăng xuất
-          </DisclosureButton>
+              <DisclosureButton
+                onClick={handleLogout}
+                className={classNames(
+                  "block rounded-md px-3 py-2 text-base font-medium hover:bg-gray-700 hover:text-white"
+                )}
+              >
+                Đăng xuất
+              </DisclosureButton>
+            </>
+          )}
         </div>
       </DisclosurePanel>
     </Disclosure>
