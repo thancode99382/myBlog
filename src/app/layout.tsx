@@ -5,6 +5,8 @@ import "./globals.css";
 
  
 import { cn } from "@/lib/utils"
+import { AuthProvider } from "@/contexts/AuthContext";
+import { ToastContainer } from "react-toastify";
 
  
 const fontSans = FontSans({
@@ -24,6 +26,7 @@ export const metadata: Metadata = {
     description: "Blog chia sẻ ",
     url: "https://my-blog-gx7c.vercel.app/",
     siteName: "SevenLove",
+    
     images: [
       {
         url: "https://i.pinimg.com/736x/f0/19/56/f01956faa4135f0b30cb9a90f31bb662.jpg", // Path to your Open Graph image
@@ -49,9 +52,10 @@ export default async function RootLayout({
           "min-h-screen bg-background font-sans antialiased",
           fontSans.variable
         )}>
-          
-          
-          {children}</body>
+           <AuthProvider>  {children}
+            <ToastContainer position="top-center" />
+           </AuthProvider>
+         </body>
     </html>
   );
 }

@@ -65,7 +65,6 @@ export default function ViewDetail({ params }: { params: { id: string } }) {
         }
       },
       (error) => {
-        console.error("Error fetching document:", error);
         setDocument(null);
         setError("Error fetching document.");
       }

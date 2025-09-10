@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Login from "./login";
-import Signup from "./signup";
+import Signup from "./signup"
 import LayoutEmpty from "@/components/layout/layoutEmpty/LayoutEmpty";
 import { useAuth, AuthProvider } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
@@ -14,8 +14,6 @@ function LoginPageContent() {
   const { user, logout, loading } = useAuth();
   const router = useRouter();
   
-  console.log("Login Page - Auth state:", { user: user?.email || null, loading });
-  
   const handleChange = () => {
     setTranslate(!translate);
   };
@@ -24,29 +22,23 @@ function LoginPageContent() {
   const handleLogout = async () => {
     try {
       await logout();
-      console.log("Logged out successfully");
     } catch (error) {
-      console.error("Logout failed:", error);
+      // Logout failed
     }
   };
 
   // Handle redirect for authenticated users
   useEffect(() => {
     if (!loading && user) {
-      console.log("Login Page - Redirecting authenticated user to home");
       router.push("/");
     }
   }, [user, loading, router]);
 
   // Show loading state
   if (loading) {
-    console.log("Login Page - Showing loading state");
     return <LoadingSpinner />;
   }
 
- 
-
-  console.log("Login Page - Showing login/signup forms");
   return (
     <LayoutEmpty>
       <div className="relative flex justify-center items-center w-full  h-screen">

@@ -9,8 +9,13 @@ import {
   MenuItem,
   MenuItems,
 } from "@headlessui/react";
+
+
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useAuth } from "@/contexts/AuthContext";
+
+
+
 
 import Image from "next/image";
 import { ToastContainer, toast } from "react-toastify";
@@ -24,6 +29,8 @@ function classNames(...classes: any) {
 
 export default function Example() {
   const { user, logout } = useAuth();
+
+
   const router = useRouter();
   const notify = () => toast("Chức năng này chưa mở");
 
@@ -67,12 +74,14 @@ export default function Example() {
                 <div>Loveseven </div>
               </div>
             </div>
+
+
+            {/* search */}
             <div className="relative md:block hidden">
               <input
                 placeholder="Search..."
                 className="input border  focus:border-2 border-gray-300 px-5 py-3 rounded-xl w-56 transition-all focus:w-64 outline-none"
                 name="search"
-                type="search"
               />
               <svg
                 className="size-6 absolute top-3 right-3 text-gray-500"
@@ -89,6 +98,8 @@ export default function Example() {
                 ></path>
               </svg>
             </div>
+ 
+
           </div>
 
           <div className="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">

@@ -13,7 +13,7 @@ interface LayoutDefaultProps {
 
 export default function LayoutDefault({ children }: LayoutDefaultProps) {
   return (
-    <AuthProvider>
+
       <div>
         <Header />
         <div className="md:flex ">
@@ -24,9 +24,9 @@ export default function LayoutDefault({ children }: LayoutDefaultProps) {
         </div>
         <div>
           <Footer />
-          <ToastContainer position="top-center" />
+          
         </div>
       </div>
-    </AuthProvider>
+
   );
 }

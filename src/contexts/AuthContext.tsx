@@ -30,35 +30,27 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log("AuthProvider - Setting up auth listener");
-    
     // Check initial auth state immediately
     const currentUser = auth.currentUser;
-    console.log("AuthProvider - Initial auth.currentUser:", currentUser);
     
     if (currentUser) {
-      console.log("AuthProvider - Setting initial user:", currentUser.email);
       setUser(currentUser);
       setLoading(false);
       return;
     }
 
     // Set up auth state listener
-    console.log("AuthProvider - Setting up onAuthStateChanged listener");
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      console.log("AuthProvider - onAuthStateChanged fired with user:", user?.email || "null");
       setUser(user);
       setLoading(false);
     });
 
     // Fallback timeout in case the listener doesn't fire
     const timeoutId = setTimeout(() => {
-      console.log("AuthProvider - Timeout reached, forcing loading to false");
       setLoading(false);
     }, 2000);
 
     return () => {
-      console.log("AuthProvider - Cleaning up listener");
       clearTimeout(timeoutId);
       unsubscribe();
     };
@@ -68,7 +60,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     try {
       await signOut(auth);
     } catch (error) {
-      console.error("Error signing out:", error);
+      // Error signing out - could be handled with a toast notification
     }
   };
 
@@ -77,8 +69,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     loading,
     logout,
   };
-
-  console.log("AuthProvider - Rendering with state:", { user: user?.email || null, loading });
 
   return (
     <AuthContext.Provider value={value}>

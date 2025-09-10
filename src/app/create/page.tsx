@@ -18,25 +18,34 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import LayoutDefault from "@/components/layout/layoutDefault/LayoutDefault";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 // import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { useAuth } from "@/contexts/AuthContext";
+import { uploadToCloudinary } from "@/lib/cloudinaryUpload";
 
 const formSchema = z.object({
   title: z.string().min(1, "Tiêu đề không được để trống"),
   description: z.string().min(1, "Miêu tả không được để trống"),
   content: z.string().min(1, "Nội dung không được để trống"),
-  urlImg: z.string().url("URL ảnh không hợp lệ").optional().or(z.literal("")),
+  urlImg: z.string().url("URL ảnh không hợp lệ").min(1, "Ảnh không được để trống"),
 });
 
 export default function Create() {
+
+
   const router = useRouter();
   const { user, loading } = useAuth();
+  
+
+
   const notify = () => toast("Bạn đã tạo thành công");
   const notifyWarning = () => toast("Nội dung của bạn không đầy đủ");
+  const [file, setFile] = useState<File | null>(null);
+  const [url, setUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,6 +56,30 @@ export default function Create() {
       urlImg: "",
     },
   });
+
+
+
+  useEffect(() => {
+    const handleUpload = async () => {
+      if (!file) return;
+      setUploading(true);
+
+      try {
+        const { url: uploadedUrl } = await uploadToCloudinary(file);
+        setUrl(uploadedUrl);
+        form.setValue('urlImg', uploadedUrl);
+        toast.success("Ảnh đã được tải lên thành công!");
+      } catch (error) {
+        toast.error("Tải ảnh lên thất bại. Vui lòng thử lại.");
+        setFile(null); // Reset file on error
+      } finally {
+        setUploading(false);
+      }
+    };
+
+    handleUpload();
+  }, [file, form])
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     // Check if user is authenticated before submitting
@@ -61,16 +94,17 @@ export default function Create() {
         title: values.title,
         description: values.description,
         content: values.content,
-        urlImg: values.urlImg || "",
+        urlImg: url || "",
         authorId: user?.uid,
         authorName: user?.displayName || user?.email,
         createdAt: serverTimestamp(),
       });
-      console.log("result from database" + docRef);
+
       notify();
       router.push("/news");
+
     } catch (error) {
-      console.error("Error adding document: ", error);
+
       toast.error("Có lỗi xảy ra khi tạo bài viết");
     }
 
@@ -81,23 +115,23 @@ export default function Create() {
     <LayoutDefault>
       <div>
         <div className="font-bold text-2xl mb-6">Tạo blog</div>
-        
+
         {/* Show login prompt if not authenticated */}
         {!loading && !user && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+          <div className=" p-6 mb-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-blue-800 mb-2">
+                <h3 className="text-lg font-semibold text-indigo-700 mb-2">
                   Bạn cần đăng nhập để tạo bài viết
                 </h3>
-                <p className="text-blue-600">
+                <p className="text-indigo-700">
                   Vui lòng đăng nhập hoặc tạo tài khoản để có thể viết blog.
                 </p>
               </div>
               <div className="flex gap-3">
                 <button
                   onClick={() => router.push("/login")}
-                  className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
+                  className="bg-indigo-500 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors"
                 >
                   Đăng nhập
                 </button>
@@ -171,21 +205,21 @@ export default function Create() {
                 name="urlImg"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Link ảnh cho bài blog (không bắt buộc)</FormLabel>
+                    <FormLabel>Chọn ảnh</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Dán url ảnh vào" 
-                        {...field} 
-                        disabled={!user && !loading}
+                      <Input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => setFile(e.target.files?.[0] || null)}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button 
-                type="submit" 
-                disabled={!user && !loading}
+              <Button
+                type="submit"
+                disabled={uploading}
                 className={!user && !loading ? 'opacity-50 cursor-not-allowed' : ''}
               >
                 {!user && !loading ? 'Cần đăng nhập để tạo bài viết' : 'Tạo'}

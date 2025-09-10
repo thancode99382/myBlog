@@ -16,30 +16,25 @@ export const AuthRedirect = ({
   
   
   const { user, loading } = useAuth();
+
   const router = useRouter();
 
-  // Debug logging to understand what's happening
   useEffect(() => {
-    console.log("AuthRedirect - loading:", loading, "user:", user);
-  }, [loading, user]);
 
-  useEffect(() => {
+  console.log(">>>>user_authRedirect",user)
+  
     if (!loading && user) {
-      console.log("AuthRedirect - Redirecting authenticated user to:", redirectTo);
       router.push(redirectTo);
     }
   }, [user, loading, router, redirectTo]);
 
   if (loading) {
-    console.log("AuthRedirect - Showing loading state");
     return <LoadingSpinner />;
   }
 
   if (user) {
-    console.log("AuthRedirect - User is authenticated, returning null for redirect");
     return null; // Redirect will happen in useEffect
   }
 
-  console.log("AuthRedirect - User is not authenticated, showing children");
   return <>{children}</>;
 };
